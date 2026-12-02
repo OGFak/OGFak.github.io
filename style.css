@@ -81,6 +81,7 @@ nav a:hover{color:var(--blue)}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .shots img{border:2px solid var(--ink);border-radius:6px;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
 .shots img:first-child{grid-column:1/-1;aspect-ratio:auto}
+.shots video{border:2px solid var(--ink);border-radius:6px;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--ink)}
 @media (max-width:960px){.demo-grid{grid-template-columns:1fr}}
 .tag{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:1.5px;color:var(--ink-2);margin:0 0 10px}
 .case h3{font:900 clamp(30px,3vw,42px)/1 var(--display);text-transform:uppercase;margin:0 0 12px}
