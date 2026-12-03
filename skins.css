@@ -211,3 +211,6 @@ html:is([data-skin=rs],[data-skin=slso8]) .nb-shots img{border-radius:0;border:3
 html[data-skin=rs] #notebooks .cases>article:nth-child(2){--hb:#c54141;--ht:#7b4141;background:#ffd5b4}
 html[data-skin=rs] #notebooks .cases>article:nth-child(3){--hb:#624152;--ht:#413141;background:#eed5cd}
 html[data-skin=rs] #notebooks .cases>article:nth-child(1){--hb:#4a73ac;--ht:#29315a;background:#dee6ee}
+.proto-note{border-left:4px solid var(--orange,#ff5a2c);padding:8px 12px;background:rgba(255,207,58,.18)}
+html:is([data-skin=rs],[data-skin=slso8]) .proto-note{border-left:var(--px) solid var(--a1);background:rgba(0,0,0,.06)}
+html[data-skin=slso8] .proto-note{background:rgba(13,43,69,.55)}

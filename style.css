@@ -139,6 +139,3 @@ nav a:hover{color:var(--blue)}
   *{animation:none!important;transition:none!important}
   .receipt-paper{clip-path:none}
 }
-
-/* StereoTactics prototype disclaimer */
-.proto-note{border-left:4px solid currentColor;padding:8px 14px;font-size:.95em;opacity:.9}
