@@ -1,11 +1,11 @@
-/* Look switch (SLSO8 / Emerald / Zine), remembered across pages. The sky, comets and Emerald scene live in fx.js. */
+/* Look switch (Nebula / Emerald / Zine; Zine is the default), remembered across pages. The sky, comets and Emerald scene live in fx.js. */
 (function(){
-var KEY='fk-skin',root=document.documentElement;
+var KEY='fk-look',root=document.documentElement;
 function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
 function put(v){try{localStorage.setItem(KEY,v)}catch(e){}}
-var saved=get();if(saved==='slso8'||saved==='rs'||saved==='zine')root.dataset.skin=saved;
+var saved=get();if(saved==='slso8'||saved==='rs'||saved==='zine'){root.dataset.skin=saved;root.classList.add('picked')}
 function sync(){var k=root.dataset.skin;document.querySelectorAll('.skin button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.skin===k))})}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.skin button');if(!b)return;root.dataset.skin=b.dataset.skin;put(b.dataset.skin);sync();if(window.FX)FX.redraw()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.skin button');if(!b)return;root.dataset.skin=b.dataset.skin;root.classList.add('picked');put(b.dataset.skin);sync();if(window.FX)FX.redraw()});
 document.addEventListener('DOMContentLoaded',function(){sync()});
 
 })();

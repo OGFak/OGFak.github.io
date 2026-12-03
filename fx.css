@@ -57,3 +57,12 @@ html[data-skin=rs] .lede{font-size:clamp(20px,1.8vw,24px);line-height:1.45}
 html[data-skin=rs] .case-lede{font-size:22px;line-height:1.35}
 .em-credit{display:none}
 html[data-skin=rs] .em-credit{display:block;margin-top:6px;opacity:.85}
+
+/* ---------- Zine is the default; a little nudge toward the pixel looks until a visitor picks one ---------- */
+.skin{position:relative}
+html[data-skin=zine]:not(.picked) .skin::after{content:"\2191  psst, try a pixel look";position:absolute;top:calc(100% + 10px);left:0;white-space:nowrap;background:#ffcf3a;color:#16130f;border:2px solid #16130f;font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;padding:7px 10px;box-shadow:3px 3px 0 #16130f;pointer-events:none;z-index:30;animation:fknudge 1.4s ease-in-out 7,fkfade .5s ease 10s forwards}
+html[data-skin=zine]:not(.picked) .skin button:not([data-skin=zine]){animation:fkglow 1.4s ease-in-out 7}
+@keyframes fknudge{50%{transform:translateY(4px)}}
+@keyframes fkfade{to{opacity:0;visibility:hidden}}
+@keyframes fkglow{50%{background:rgba(255,207,58,.55)}}
+@media (prefers-reduced-motion:reduce){html[data-skin=zine]:not(.picked) .skin::after{animation:fkfade .5s ease 10s forwards}html[data-skin=zine]:not(.picked) .skin button{animation:none}}
