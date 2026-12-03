@@ -66,3 +66,29 @@ html[data-skin=zine]:not(.picked) .skin button:not([data-skin=zine]){animation:f
 @keyframes fkfade{to{opacity:0;visibility:hidden}}
 @keyframes fkglow{50%{background:rgba(255,207,58,.55)}}
 @media (prefers-reduced-motion:reduce){html[data-skin=zine]:not(.picked) .skin::after{animation:fkfade .5s ease 10s forwards}html[data-skin=zine]:not(.picked) .skin button{animation:none}}
+
+/* ZINE DARK MODE: toggle shows only in Zine; html.zd-on turns it on. */
+.zdark{display:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin-left:8px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;border-radius:50%;flex:none}
+.zdark svg{width:18px;height:18px;display:block}
+.zdark .zd-sun{display:none}
+html[data-skin=zine] .zdark{display:inline-flex}
+html.zd-on[data-skin=zine] .zdark .zd-sun{display:block}
+html.zd-on[data-skin=zine] .zdark .zd-moon{display:none}
+.zdark:hover{background:var(--yellow,#ffcf3a);color:#16130f}
+html.zd-on[data-skin=zine]{color-scheme:dark;
+  --paper:#15130f;--paper-2:#211d18;--card:#211d18;--ink:#efe6d4;--ink-2:#b9b09e;
+  --orange:#ff6a3d;--blue:#8a97ff;--yellow:#ffcf3a;--green:#5fd08c;--red:#ff7a6b}
+html.zd-on[data-skin=zine] body{background-image:radial-gradient(rgba(239,230,212,.06) 1px,transparent 1.2px)}
+html.zd-on[data-skin=zine] .top{background:rgba(21,19,15,.9)}
+html.zd-on[data-skin=zine] .riso span::before,html.zd-on[data-skin=zine] .riso span::after{mix-blend-mode:screen}
+html.zd-on[data-skin=zine] :is(.case,.case-demo,.edu-item,.receipt-paper){background:var(--card)}
+html.zd-on[data-skin=zine] :is(.case,.edu-item){box-shadow:6px 6px 0 #000}
+html.zd-on[data-skin=zine] .receipt-paper::after{background:linear-gradient(-45deg,transparent 7px,var(--card) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--card) 0) 0 0/14px 10px}
+html.zd-on[data-skin=zine] :is(.receipt-paper,.ticket,.spec){box-shadow:0 18px 40px rgba(0,0,0,.6)}
+html.zd-on[data-skin=zine] .shelf-sec{background-color:#0b0a08;color:var(--ink);background-image:radial-gradient(rgba(239,230,212,.05) 1px,transparent 1.2px)}
+html.zd-on[data-skin=zine] :is(.pill,.r-total span:last-child,.edu-badge,.node.fail){color:#16130f}
+html.zd-on[data-skin=zine] .pill:hover{color:#16130f}
+html.zd-on[data-skin=zine] :is(#log li .wa,.st-warn){color:#ffa45c}
+html.zd-on[data-skin=zine] td{border-bottom-color:rgba(239,230,212,.15)}
+html.zd-on[data-skin=zine] :is(.checks li,.todo li){border-bottom-color:rgba(239,230,212,.25)}
+html.zd-on[data-skin=zine] .nb-shots img{border-color:#000}

@@ -21,3 +21,6 @@ document.addEventListener('click',function(e){
   if(d.showModal)d.showModal();else d.setAttribute('open','');
 });
 })();
+
+/* Zine dark mode toggle. Remembers the choice; follows the system setting until then. */
+(function(){var K='fk-zdark',r=document.documentElement,v=null;try{v=localStorage.getItem(K)}catch(e){}if(v==='1'||(v===null&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))r.classList.add("zd-on");function sync(){document.querySelectorAll('.zdark').forEach(function(b){b.setAttribute('aria-pressed',String(r.classList.contains("zd-on")))})}document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.zdark');if(!b)return;var on=r.classList.toggle("zd-on");try{localStorage.setItem(K,on?'1':'0')}catch(e){}sync()});document.addEventListener('DOMContentLoaded',sync)})();
