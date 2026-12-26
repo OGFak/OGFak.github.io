@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StereoTactics</title>
+<meta name="claude:search" content="A playable browser build of StereoTactics, a satirical turn-based tactics game in the spirit of isometric tactical role-playing games. The player moves a small squad over painted, stepped maps, plays missions against the computer, or shares one screen with a friend. Dark ink panels, brush lettering, small pixel fighters. Works with taps on a phone held sideways or with a mouse.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html, body { margin: 0; height: 100%; background: #2a1f38; overflow: hidden; touch-action: none; overscroll-behavior: none; }
+iframe { position: fixed; left: 0; top: 0; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<iframe id="game" src="play.html" title="StereoTactics" allow="fullscreen; autoplay"></iframe>
+<script>
+{
+  // The game is wide. On a phone held upright it is drawn turned a quarter, so it fills the screen even
+  // when the phone or the app never turns the page. Taps inside a turned frame still land right.
+  const game = document.getElementById("game");
+  const touch = matchMedia("(pointer: coarse)");
+  const fit = () => {
+    const w = innerWidth, h = innerHeight, turned = touch.matches && h > w;
+    game.style.width = (turned ? h : w) + "px";
+    game.style.height = (turned ? w : h) + "px";
+    game.style.transform = turned ? `translateX(${w}px) rotate(90deg)` : "none";
+  };
+  addEventListener("resize", fit);
+  fit();
+}
+</script>
+</body>
+</html>

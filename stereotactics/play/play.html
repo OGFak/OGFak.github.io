@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StereoTactics</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+@font-face { font-family: Pose; src: url(title.ttf); }
+html, body { margin: 0; height: 100%; background: #2a1f38; overflow: hidden; touch-action: none; }
+canvas { display: block; width: 100%; height: 100%; outline: none; }
+#wait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px;
+  padding: 0 24px 7vh; box-sizing: border-box; color: #f8efd8; font: 18px/1.35 Pose, system-ui, sans-serif; text-align: center;
+  background: linear-gradient(#2a1f3800 25%, #2a1f38 82%), url(town.webp) center 30% / cover #2a1f38; }
+h1 { margin: 0; font: clamp(44px, 15vh, 120px)/1 Pose, system-ui, sans-serif; transform: rotate(-3deg);
+  -webkit-text-stroke: 10px #1d1328; paint-order: stroke fill; color: #ffd45c; }
+#bar { height: 14px; width: min(420px, 70vw); background: #1d1328; border: 3px solid #1d1328; transform: skewX(-14deg); }
+#bar i { display: block; height: 100%; width: 0; background: #f0592a; }
+#note { max-width: 640px; }
+button { font: 26px/1 Pose, system-ui, sans-serif; color: #f8efd8; background: #f0592a; border: 4px solid #1d1328; padding: 12px 44px; min-height: 52px;
+  transform: skewX(-8deg); cursor: pointer; }
+button:focus-visible { outline: 3px solid #ffd45c; outline-offset: 3px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="wait"><h1>StereoTactics</h1><div id="bar"><i></i></div><button id="go" hidden>Play</button><span id="note" role="status">Loading</span></div>
+<script src="engine.js"></script>
+<script>
+{
+  // Written by build.py: the engine and the parts of the content file, in the order they are joined.
+  const PARTS = {"engine": {"file": "engine-35116f6854.bin", "raw": 39513091, "size": 10074664}, "parts": [{"file": "game-b5936e7cc6.bin", "raw": 1664912, "size": 1026933}, {"file": "art-f6e4ebeb34.bin", "raw": 5737024, "size": 5702967}, {"file": "map-01-530995f8fd.bin", "raw": 2677056, "size": 2651259}, {"file": "map-02-b0db8e5ea3.bin", "raw": 2727168, "size": 2703108}, {"file": "map-03-7512dc5b0f.bin", "raw": 2748384, "size": 2722625}, {"file": "map-04-e7c2b8244d.bin", "raw": 2549152, "size": 2528556}, {"file": "map-05-2eec5c40c6.bin", "raw": 2507488, "size": 2485173}, {"file": "map-courtyard-32e32977a8.bin", "raw": 1259008, "size": 1248030}, {"file": "map-flatearth-bdc9c7465a.bin", "raw": 736928, "size": 737164}, {"file": "map-gorge-a2df485f18.bin", "raw": 3834816, "size": 3796252}, {"file": "map-heights-3ac16ecbc8.bin", "raw": 1777056, "size": 1756672}, {"file": "map-hilltown-0a039d6f04.bin", "raw": 4067968, "size": 4042137}, {"file": "map-knoll-2a72abba62.bin", "raw": 2650528, "size": 2626522}, {"file": "map-quorum-3f269eca89.bin", "raw": 2353952, "size": 2325853}, {"file": "map-terraces-bdea28615a.bin", "raw": 3141120, "size": 3099629}, {"file": "portraits-199a21a49e.bin", "raw": 5145152, "size": 5142094}, {"file": "sound-9c80857289.bin", "raw": 3810080, "size": 3664872}, {"file": "sprites-f546f0d7af.bin", "raw": 5992288, "size": 5968788}, {"file": "list-b3dce60aeb.bin", "raw": 112976, "size": 50792}]};
+  const $ = (id) => document.getElementById(id);
+  const note = $("note"), fill = document.querySelector("#bar i");
+  const fail = (e) => { console.error(e); note.textContent = "The game could not start here: " + (e && e.message || e); };
+  const mb = (n) => Math.round(n / 1e6);
+
+  // A phone screen has up to 3.5 dots per point. Past 2 the picture gains nothing and the game slows down.
+  const dots = Math.min(window.devicePixelRatio || 1, 2);
+  Object.defineProperty(window, "devicePixelRatio", { get: () => dots });
+
+  // ---- Parts already fetched, kept in this browser under their file names.
+  const wait = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const openShelf = async () => {
+    try {
+      const r = indexedDB.open("stereotactics-parts", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("parts");
+      return await Promise.race([wait(r), new Promise((ok) => setTimeout(ok, 4000, null))]);
+    } catch (e) { return null; }  // private window or no storage: fetch everything
+  };
+  const shelf = (db, mode) => db.transaction("parts", mode).objectStore("parts");
+
+  const all = [PARTS.engine, ...PARTS.parts];
+  let need = 0, got = 0;
+  const show = () => {
+    fill.style.width = (need ? 100 * got / need : 100) + "%";
+    note.textContent = got < need ? `Loading ${mb(got)} of ${mb(need)} MB` : "Setting the table";
+  };
+
+  async function download(part) {
+    for (let go = 1; ; go++) {
+      let at = 0;
+      try {
+        const res = await fetch(part.file);
+        if (!res.ok) throw new Error(part.file + " answered " + res.status);
+        const box = new Uint8Array(part.size), from = res.body.getReader();
+        for (let c; !(c = await from.read()).done;) {
+          if (at + c.value.length > part.size) throw new Error(part.file + " has the wrong size");
+          box.set(c.value, at); at += c.value.length; got += c.value.length; show();
+        }
+        if (at !== part.size) throw new Error(part.file + " stopped early");
+        return box;
+      } catch (e) {
+        got -= at;
+        if (go === 3) throw e;
+        await new Promise((r) => setTimeout(r, 1000 * go));
+      }
+    }
+  }
+
+  async function unpack(box, into, at, raw) {
+    const from = new Blob([box]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    let n = 0;
+    for (let c; !(c = await from.read()).done;) { into.set(c.value, at + n); n += c.value.length; }
+    if (n !== raw) throw new Error("A part unpacked to the wrong size");
+  }
+
+  async function load() {
+    const db = await openShelf();
+    let kept = new Set();
+    try { if (db) kept = new Set(await wait(shelf(db, "readonly").getAllKeys())); } catch (e) { /* fetch it all */ }
+    need = all.reduce((n, p) => n + (kept.has(p.file) ? 0 : p.size), 0);
+    show();
+    const wasm = new Uint8Array(PARTS.engine.raw);
+    const pack = new Uint8Array(PARTS.parts.reduce((n, p) => n + p.raw, 0));
+    let at = 0;
+    const jobs = all.map((p, i) => { const j = { p, into: i ? pack : wasm, at: i ? at : 0 }; if (i) at += p.raw; return j; });
+    const work = async () => {
+      for (let j; (j = jobs.shift());) {
+        let box = null;
+        if (kept.has(j.p.file)) {
+          try { box = await wait(shelf(db, "readonly").get(j.p.file)); } catch (e) { /* fetch it */ }
+          if (!box || box.length !== j.p.size) { box = null; need += j.p.size; }
+        }
+        if (!box) {
+          box = await download(j.p);
+          try { if (db) await wait(shelf(db, "readwrite").put(box, j.p.file)); } catch (e) { /* no room: play anyway */ }
+        }
+        await unpack(box, j.into, j.at, j.p.raw);
+      }
+    };
+    await Promise.all([work(), work(), work()]);
+    // Parts of older versions go once the new ones are in.
+    try { if (db) for (const k of kept) if (!all.some((p) => p.file === k)) shelf(db, "readwrite").delete(k); } catch (e) { /* later */ }
+    return { wasm, pack };
+  }
+
+  async function start() {
+    const missing = Engine.getMissingFeatures({ threads: false });
+    if (missing.length) throw new Error(missing.join(", "));
+    let { wasm, pack } = await load();
+    fill.parentElement.hidden = true;
+    note.textContent = "Setting the table";
+    const real = window.fetch.bind(window);
+    window.fetch = (what, how) => {
+      if (!String(what && what.url || what).includes("stereo.wasm")) return real(what, how);
+      const res = new Response(wasm, { headers: { "Content-Type": "application/wasm" } });
+      wasm = null;
+      return Promise.resolve(res);
+    };
+    const engine = new Engine({
+      canvas: $("canvas"), executable: "stereo", args: ["--main-pack", "stereo.pck"], canvasResizePolicy: 2, focusCanvas: true,
+      experimentalVK: false, ensureCrossOriginIsolationHeaders: false, fileSizes: {},
+    });
+    const ready = engine.init("stereo");
+    await engine.preloadFile(pack.buffer, "stereo.pck");
+    pack = null;
+    await ready;
+    await engine.start();
+    note.textContent = matchMedia("(pointer: coarse)").matches ? "Hold your phone sideways. In a fight, tap a card once to read it and again to use it. Two fingers move and zoom the map." : "";
+    $("go").hidden = false;
+    $("go").onclick = () => {
+      $("wait").remove();
+      $("canvas").focus();
+      if (!matchMedia("(pointer: coarse)").matches) return;
+      const page = window.parent.document.documentElement;
+      try { const p = page.requestFullscreen && page.requestFullscreen({ navigationUI: "hide" }); if (p) p.catch(() => {}); } catch (e) { /* iPhones have none */ }
+    };
+  }
+  start().catch(fail);
+}
+</script>
+</body>
+</html>
